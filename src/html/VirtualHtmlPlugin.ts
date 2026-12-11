@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, realpath } from 'node:fs/promises'
 import path from 'node:path'
 import ejs from 'ejs'
 import glob from 'fast-glob'
@@ -84,7 +84,11 @@ ${body}
     config: {
       order: 'post',
       async handler(config, { command, isPreview }) {
-        root = normalizePath(path.resolve(config.root ?? '.'))
+        const configuredRoot = path.resolve(config.root ?? '.')
+        // Match Vite's root so virtual entry IDs stay inside it on symlinked paths.
+        root = normalizePath(config.resolve?.preserveSymlinks
+          ? configuredRoot
+          : await realpath(configuredRoot).catch(() => configuredRoot))
         cwd = path.resolve(options.cwd ?? root)
         pages.clear()
         entries.clear()
