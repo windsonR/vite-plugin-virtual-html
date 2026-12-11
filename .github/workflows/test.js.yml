@@ -16,7 +16,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [18.18.0]
+        node-version: [26.15.0]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
