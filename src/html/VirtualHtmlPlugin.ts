@@ -28,8 +28,8 @@ function escapeHtml(value: string): string {
 export function VirtualHtmlPlugin(options: HtmlPluginOptions & HistoryApiOptions = {}): Plugin {
   let root: string
   let cwd: string
-  const pages = new Map<string, VirtualHtmlPage>()
-  const entries = new Map<string, VirtualHtmlPage>()
+  const pages = new Map<string, VirtualHtmlPage>() // Output paths used to match requests.
+  const entries = new Map<string, VirtualHtmlPage>() // Absolute IDs used by Rolldown.
   const watchedFiles = new Set<string>()
   let indexPage = 'index.html'
 
@@ -112,6 +112,7 @@ ${body}
           for (const file of files) pages.set(file, file)
         }
 
+        // Serve the selected page at its own URL and emit a copy as index.html.
         indexPage = htmlName(options.indexPage ?? 'index')
         const home = pages.get(indexPage)
         if (home !== undefined) pages.set('index.html', home)
@@ -125,17 +126,16 @@ ${body}
         if (!entries.size || isPreview || config.build?.lib || config.build?.ssr ||
             (command === 'serve' && !config.experimental?.bundledDev)) return
 
-        // Vite snapshots the input for each environment after the config hook.
-        const { rollupOptions, rolldownOptions, ...build } = config.build ?? {}
-        const bundleOptions = rolldownOptions ?? rollupOptions
-        const input = bundleOptions?.input
+        // Register entries here before Vite snapshots the options for each environment.
+        const rolldownOptions = config.build?.rolldownOptions
+        const input = rolldownOptions?.input
         const virtualInputs = Object.fromEntries(
           [...pages.keys()].map(name => [name.slice(0, -'.html'.length), normalizePath(path.resolve(root, name))]),
         )
         config.build = {
-          ...build,
-          [this.meta.rolldownVersion ? 'rolldownOptions' : 'rollupOptions']: {
-            ...bundleOptions,
+          ...config.build,
+          rolldownOptions: {
+            ...rolldownOptions,
             input: typeof input === 'string' || Array.isArray(input)
               ? [...new Set([input].flat().concat(Object.values(virtualInputs)))]
               : { ...input, ...virtualInputs },
@@ -147,6 +147,7 @@ ${body}
     resolveId: {
       order: 'pre',
       handler(source, _importer, { isEntry }) {
+        // Vite derives the emitted HTML path from the ID relative to root.
         if (!isEntry) return
         const id = normalizePath(source)
         if (entries.has(id)) return id
@@ -162,6 +163,7 @@ ${body}
       if (options.rewrites) buildHistoryApiFallback(server, options.rewrites)
       const { base, experimental: { bundledDev }, server: { headers } } = server.config
       const decodedBase = decodeURIComponent(base)
+      // Bundled dev serves HTML from Vite's bundle. Middleware is only needed for custom URL rewrites.
       if (bundledDev && !options.urlTransformer) return
       server.middlewares.use(async (req, res, next) => {
         if ((req.method !== 'GET' && req.method !== 'HEAD') || req.headers['sec-fetch-dest'] === 'script' ||
@@ -215,6 +217,7 @@ ${body}
       order: 'pre',
       handler(html, { filename }) {
         const name = normalizePath(path.relative(root, filename))
+        // Apply rules for the original page to its homepage alias as well.
         const sourceName = name === 'index.html' && pages.has(indexPage) ? indexPage : name
         for (const { rule: { pos, find, replacement }, matches, matchBasename } of injections) {
           const appliesTo = (candidate: string) => matches(candidate) ||
