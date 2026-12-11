@@ -33,19 +33,18 @@ export type UrlTransformerFunction = (resolvedUrl: string, req: IncomingMessage)
  */
 export type HtmlPluginOptions = {
   /**
-   * config html-entries' path
-   * if it is true, plugin will use glob to find all the html page in project to generate a json like {a: /src/a/a.html,}
+   * Map output HTML paths to their pages. A key ending in / becomes a directory index.
+   * Set to true to discover HTML files under cwd and retain their relative paths.
    */
   pages?: Pages | true,
   /**
    * transform url to another url by user.
-   * This is ONLY apply in dev mode.
+   * Applies to requests in dev and bundled dev.
    * @param url
    */
   urlTransformer?: UrlTransformerFunction
   /**
-   * define the index page,to replace default index.html
-   * this page will trigger `transformIndexHtml` hook.
+   * Map /index.html and / to an existing page key, also emitting it as index.html in builds.
    */
   indexPage?: string,
   /**
@@ -62,14 +61,14 @@ export type HtmlPluginOptions = {
    */
   extraGlobPattern?: Array<string>
   /**
-   * inject code to html
-   * key: html name, can be *
+   * Inject code before or after a match in HTML. Keys can be glob patterns.
    */
   injectCode?: Record<string, InjectCode>
   /**
-   * is set appType to custom?
+   * Default to appType: 'custom' in regular dev. The default appType is 'mpa'.
    */
   useCustom?: boolean
+  /** Base directory for template paths and page discovery. Defaults to Vite's root. */
   cwd?: string
 }
 

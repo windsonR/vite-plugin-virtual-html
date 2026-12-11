@@ -1,14 +1,11 @@
-import { defineConfig } from 'tsup'
+import { defineConfig } from 'tsdown';
 
-export const tsup =  defineConfig({
-  entry: [
-    'src/index.ts',
-  ],
+export const tsdown = defineConfig({
+  entry: ['src/index.ts'],
   format: ['esm'],
-  dts: true,
-  splitting: false,
+  dts: false,
   clean: true,
   shims: false,
   minify: false,
-  sourcemap: true,
-})
+  sourcemap: false,
+});

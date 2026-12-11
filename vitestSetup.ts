@@ -1,10 +1,21 @@
-import {beforeAll} from 'vitest'
-import { chromium, Page } from 'playwright-chromium'
+import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest'
+import { chromium, type Browser, type Page } from 'playwright-chromium'
 
-export let page: Page = undefined!
-beforeAll(async ()=>{
-  const browser = await chromium.launch()
-  const context = await browser.newContext()
-  page = await context.newPage()
-  page.once('load', () => console.log('Page loaded!'));
+let browser: Browser
+export let page: Page
+
+beforeAll(async () => {
+  browser = await chromium.launch()
+})
+
+beforeEach(async () => {
+  page = await browser.newPage()
+})
+
+afterEach(async () => {
+  await page?.close()
+})
+
+afterAll(async () => {
+  await browser?.close()
 })
