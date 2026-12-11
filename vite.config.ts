@@ -1,10 +1,9 @@
 import {defineConfig} from 'vite'
-import VirtualHtml from './src'
+import VirtualHtml, { POS } from './src/index.js'
 import Vue from '@vitejs/plugin-vue'
 import Inspect from 'vite-plugin-inspect'
 // @ts-ignore
 import ejs from 'ejs'
-import {POS} from './src/html/types';
 
 export default defineConfig({
   resolve: {
@@ -28,7 +27,7 @@ export default defineConfig({
         'demo2/': '/demo/demoIndex2.html',
         demo2: '/demo/demo2/demo2.html',
         demo3: {
-          template: '/demo/demo3.html'
+          template: '/demo3.html'
         },
         demo4: {
           template: '/demo/template.html',
