@@ -82,13 +82,12 @@ config your project's all html/template file's path
 
 it will be used for:
 
-+ dev mode, it will intercept your html request, and response with html file in this config
-+ build mode, inject into `build.rollupOptions.input`
-+ when you build, plugin will copy all your config pages to project ROOT, and when build finished, the copied HTML file
-  will auto remove from project ROOT.
-+ if you want to use template system,you can send a object which contains `template` and `data` to render it. By
-  default, it will return the html content in your HTML/template file, when you define a render function, it(html
-  template) will rendered by your custom render function.
++ Regular dev serves the configured pages at their mapped URLs.
++ `vite build` and Vite 8 bundled dev register the same virtual HTML entries. Enable bundled dev with `experimental: { bundledDev: true }` in Vite config.
++ Page keys are output paths. `docs/index`, `docs/`, and `docs/index.html` each map to `docs/index.html`, which you can also access at `/docs/` in dev.
++ Template paths are relative to Vite's `root` by default. Set `cwd` to change that directory. The built-in renderer uses EJS, and page `data` overrides global `data`.
+
+On Vite 8.0.13, bundled dev may continue to serve cached HTML after you edit a template. Restart the dev server to pick up those edits.
 
 ```
 // all config 
@@ -141,9 +140,7 @@ now, if you set this, plugin will intercept `/` request, and response with page 
 
 Like this:
 when you set `indexPage` to `login`,then you access `http://localhost:3000` in browser, it will show the `/login.html`
-page.
-
-it equals to access `http://localhost:3000/login.html`.
+page. A production build also emits the selected page as `index.html`. Use root-relative asset URLs when a page is served at both a nested path and the site root.
 
 ### render
 
@@ -164,7 +161,7 @@ is `['**/*.html', '!node_modules/**/*.html', '!.**/*.html']`
 
 [options](./src/html/types.ts#28)
 
-In html file, put `replacement`before/after `find`
+Insert `replacement` before or after `find`. Use `*` for every page or a glob such as `docs/*.html` to target a directory.
 
 ### urlTransformer
 

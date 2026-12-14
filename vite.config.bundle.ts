@@ -27,7 +27,7 @@ export default defineConfig({
         'demo2/': '/demo/demoIndex2.html',
         demo2: '/demo/demo2/demo2.html',
         demo3: {
-          template: '/demo/demo3.html'
+          template: '/demo3.html'
         },
         demo4: {
           template: '/demo/template.html',
@@ -89,11 +89,12 @@ export default defineConfig({
   optimizeDeps: {
     force: true
   },
-  // build:{
-  //   rolldownOptions:{
-  //     input: ['./demo3.html']
-  //   }
-  // },
+  build: {
+    rolldownOptions: {
+      // Vite 8.0's lazy bundler passes a stub to the Vue plugin for dynamic .vue imports.
+      experimental: { devMode: { lazy: false } },
+    },
+  },
   experimental:{
     bundledDev: true,
   }

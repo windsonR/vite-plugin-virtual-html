@@ -1,18 +1,16 @@
 {
   "name": "vite-plugin-virtual-html",
-  "version": "1.2.7",
+  "version": "2.0.0",
   "description": "Vite plugin to load html anywhere",
   "type": "module",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js"
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
     }
   },
   "scripts": {
-    "build": "tsup && npm publish && git clean -f",
+    "build": "tsdown && npm publish && git clean -f",
     "test:build": "vite build",
     "test:dev": "vite",
     "test:bundleDev": "vite --config vite.config.bundle.ts",
@@ -43,8 +41,9 @@
     "@vitejs/plugin-vue": "^6.0.6",
     "@vue/compiler-sfc": "^3.5.13",
     "playwright-chromium": "^1.50.0",
-    "tsup": "^8.3.6",
+    "tsdown": "^0.23.10",
     "typescript": "^5.7.3",
+    "vite": "^8.4.2",
     "vite-plugin-inspect": "^10.1.0",
     "vitest": "^3.0.4",
     "vue": "^3.5.13",
@@ -52,10 +51,10 @@
   },
   "dependencies": {
     "connect-history-api-fallback": "^2.0.0",
-    "debug": "^4.3.7",
     "ejs": "^3.1.10",
-    "fast-glob": "^3.3.3",
-    "magic-string": "^0.30.11",
-    "vite": "^8.0.13"
+    "fast-glob": "^3.3.3"
+  },
+  "peerDependencies": {
+    "vite": "^8.4.2"
   }
 }

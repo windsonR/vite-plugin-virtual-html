@@ -69,6 +69,12 @@ module.exports = {
 
 当配置为`true`时,会根据`extraGlobPattern`的配置自动读取项目中的`html`文件路径并生成`pages`对象
 
+普通 dev、bundled dev 和 build 共用页面映射。`docs/index`、`docs/` 或 `docs/index.html` 都映射到 `/docs/index.html`，开发时也可以通过 `/docs/` 访问。
+
+模板路径以 Vite 的 `root` 为基准，可用 `cwd` 指定其他目录。默认用 EJS 渲染，页面 `data` 优先于全局 `data`。
+
+在 Vite 配置中设置 `experimental: { bundledDev: true }` 即可启用 bundled dev。Vite 8.0.13 在模板编辑后可能继续返回缓存的 HTML，需要重启 dev 服务来读取修改。
+
 **注意:**
 
 - `entry`与`template`目前不能同时使用
@@ -85,7 +91,7 @@ module.exports = {
 
 ### indexPage
 
-指定当访问`index`或`/`页面时应当返回`pages`中的哪一个`html`文件的内容
+指定 `/` 和 `/index.html` 使用哪个 `pages` 配置。生产构建也会将该页面输出为 `index.html`。当嵌套页面同时作为首页时，可使用以 `/` 开头的资源路径，以便两个访问地址都能加载资源。
 
 ### render, data
 
@@ -97,7 +103,7 @@ module.exports = {
 
 ### injectCode
 
-将配置的`replacement`放到`find`前面或后面
+将 `replacement` 放到 `find` 前面或后面。用 `*` 匹配所有页面，或用 `docs/*.html` 匹配指定目录下的页面。
 
 ### rewrites
 
