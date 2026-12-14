@@ -20,6 +20,7 @@ browser.
 
 ## update
 
+1. `2.0.0`: From this version, only support `vite@8.4.2` or later  
 1. `1.1.9` add `urlTransformer`function to support developer edit url
 1. `1.0.2` add `connect-history-api-fallback` support
 1. `0.4.0` add a new option to `pages`,just need an js file,plugin will auto generate a html file which include the
